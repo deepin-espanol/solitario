@@ -5,6 +5,9 @@
 #include <QPoint>
 #include <QVector>
 #include <QTimer>
+#include <QElapsedTimer>
+#include <QImage>
+#include <QSet>
 #include "Carta.h"
 #include "Monton.h"
 #include "JuegoKlondike.h"
@@ -12,6 +15,7 @@
 #include "JuegoFreeCell.h"
 
 class QSoundEffect;
+class FinPartida;
 
 struct ShuffleCard {
     int fromX, fromY;
@@ -42,6 +46,11 @@ public:
     int Movimientos() const { return movimientos; }
 
     void SetFondoVerde(int variante);
+    bool Ganada() const { return HaGanado(); }
+
+    // Celebra la victoria (cascada de cartas) y despues muestra la tarjeta
+    // de fin con los textos dados.
+    void MostrarVictoria(const QString &titulo, const QString &detalle, const QString &extra);
 
 signals:
     void Gano();
@@ -49,6 +58,7 @@ signals:
     void TiempoChanged(int s);
     void PuntuacionChanged(int s);
     void PartidaGuardada();
+    void NuevaPartidaPedida();
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -68,6 +78,8 @@ private slots:
     void AnimarDrag();
     void TickTemporizador();
     void AnimarBarajado();
+    void TicVuelos();
+    void TicCascada();
 
 private:
     void DibujarCarta(QPainter &p, const Carta &c, int x, int y, int w, int h, float lift = 0.0f);
@@ -92,6 +104,27 @@ private:
     int WasteTopOffset() const;
     void CalcularPuntuacion();
     void ReproducirSonido(const QString &tipo);
+
+    // Animacion de vuelo: antes de cada jugada se toma una foto de donde esta
+    // cada carta; despues, las que han cambiado de sitio (o de cara) vuelan
+    // de la posicion vieja a la nueva. Sirve igual para doble clic,
+    // autocompletar, robar, repartir en Spider, deshacer y rehacer.
+    struct Lugar { int pila; int idx; QRectF r; bool cara; Carta c; };
+    struct Vuelo { int pila, idx; QRectF desde, hasta; bool caraDesde, caraHasta; Carta c; double t0, dur; };
+    QVector<Lugar> Lugares() const;
+    void AjustarArrastre(QVector<Lugar> &lugares) const;
+    void AnimarDesde(const QVector<Lugar> &antes);
+    void TerminarVuelos();
+    bool EnVuelo(int pila, int idx) const { return !vuelos.isEmpty() && enVuelo.contains(pila * 1000 + idx); }
+    int TopVisible(const Monton &m, int pila, int limite) const;
+    void DibujarVuelos(QPainter &p);
+    void DibujarCartaGiro(QPainter &p, const Carta &c, const QRectF &r, bool cara, double escalaX, float lift);
+    double Ahora() const { return reloj.elapsed() / 1000.0; }
+    void IniciarCascada();
+    void TerminarCascada();
+    QRect FundacionRect(int i) const;
+    int NumFundaciones() const;
+    const Monton &Fundacion(int i) const;
 
     QRect ColumnaRect(int col) const;
     int AnchoCarta() const;
@@ -134,6 +167,28 @@ private:
     bool barajando = false;
     QVector<ShuffleCard> shuffleCards;
     QTimer shuffleTimer;
+    double tBarajadoUltimo = 0;
+
+    // Vuelos de cartas
+    QElapsedTimer reloj;
+    QTimer vueloTimer;
+    QVector<Vuelo> vuelos;
+    QSet<int> enVuelo;
+
+    // Celebracion de la victoria: las cartas saltan de las fundaciones y
+    // rebotan dejando estela (se pinta sobre una imagen que no se borra)
+    struct Rebote { Carta c; QPointF pos, vel; };
+    bool cascada = false;
+    bool victoriaPendiente = false;
+    QImage rastro;
+    QVector<Rebote> rebotes;
+    QVector<int> cascadaRestan;
+    int cascadaSiguiente = 0;
+    double tCascadaLanz = 0;
+    double tCascadaUltimo = 0;
+    QTimer cascadaTimer;
+    FinPartida *fin = nullptr;
+    QString finTitulo, finDetalle, finExtra;
 
     // Background variant (0=classic, 1=dark, 2=light)
     int fondoVerde = 0;

@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="id_ID">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>Lihat meja</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Permainan baru</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>Selamat</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>Anda memenangkan permainan!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (Klasik)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>Keluar</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>Skor: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>Rekor baru!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>Rekor: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>Waktu terbaik: %1 · Menang: %2 dari %3 · Beruntun: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>Anda menang!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1 selesai dalam %2 dengan %3 langkah.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>Waktu terbaik</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>Beruntun terbaik</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>Permainan solitaire</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>Lihat meja</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Permainan baru</translation>
     </message>
 </context>
 <context>

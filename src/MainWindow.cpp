@@ -2,7 +2,6 @@
 #include "TableroWidget.h"
 #include <DTitlebar>
 #include <DWindowManagerHelper>
-#include <QMessageBox>
 #include <QAction>
 #include <QActionGroup>
 #include <QTimer>
@@ -26,6 +25,18 @@
 #include <QPushButton>
 
 DWIDGET_USE_NAMESPACE
+
+static QString FormatoTiempo(int t) {
+    return QStringLiteral("%1:%2").arg(t / 60).arg(t % 60, 2, 10, QChar('0'));
+}
+
+static QString NombreJuego(Juego j) {
+    switch (j) {
+    case Juego::Spider:   return QStringLiteral("Spider");
+    case Juego::FreeCell: return QStringLiteral("FreeCell");
+    default:              return QStringLiteral("Klondike");
+    }
+}
 
 static QString SavePath() {
     QString p = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -57,18 +68,39 @@ MainWindow::MainWindow(QWidget *parent) : DMainWindow(parent) {
         DWindowManagerHelper::FUNC_RESIZE |
         DWindowManagerHelper::FUNC_MOVE);
 
+    // Victoria: se actualizan las estadisticas (victorias, racha, records) y
+    // el tablero celebra con la cascada y la tarjeta de fin de partida.
     connect(tablero, &TableroWidget::Gano, this, [this]() {
         QSettings s;
         QString key = "stats_" + QString::number(static_cast<int>(juegoActual));
         QVariantMap m = s.value(key).toMap();
-        m["won"] = m["won"].toInt() + 1;
+        const int tiempo = tablero->TiempoSegundos();
+        const int puntos = tablero->Puntuacion();
+        const int movs = tablero->Movimientos();
+        const int ganadas = m["won"].toInt() + 1;
+        const int jugadas = qMax(ganadas, m["played"].toInt());
+        const int racha = m["streak"].toInt() + 1;
+        const int mejorPrevio = m["bestScore"].toInt();
+        const int tiempoPrevio = m["bestTime"].toInt();
+        m["won"] = ganadas;
+        m["streak"] = racha;
+        m["bestStreak"] = qMax(racha, m["bestStreak"].toInt());
+        if (puntos > mejorPrevio) m["bestScore"] = puntos;
+        if (tiempoPrevio <= 0 || tiempo < tiempoPrevio) m["bestTime"] = tiempo;
         s.setValue(key, m);
 
-        QTimer::singleShot(100, this, [this]() {
-            QMessageBox::information(this,
-                tr("Felicidades"),
-                tr("Has ganado el juego!"));
-        });
+        QString extra = tr("Puntuación: %1").arg(puntos) + QStringLiteral(" · ")
+            + (mejorPrevio > 0 && puntos > mejorPrevio ? tr("¡Nuevo récord!")
+                                                       : tr("Récord: %1").arg(m["bestScore"].toInt()));
+        extra += QLatin1Char('\n') + tr("Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4")
+            .arg(FormatoTiempo(m["bestTime"].toInt())).arg(ganadas).arg(jugadas).arg(racha);
+        tablero->MostrarVictoria(tr("¡Has ganado!"),
+            tr("%1 resuelto en %2 con %3 movimientos.")
+                .arg(NombreJuego(juegoActual), FormatoTiempo(tiempo)).arg(movs),
+            extra);
+    });
+    connect(tablero, &TableroWidget::NuevaPartidaPedida, this, [this]() {
+        SeleccionarJuego(tablero->TipoJuego());
     });
 
     connect(tablero, &TableroWidget::MovimientosChanged, this, [this](int n) {
@@ -138,7 +170,7 @@ void MainWindow::CargarPartida() {
 void MainWindow::MostrarEstadisticas() {
     QDialog dlg(this);
     dlg.setWindowTitle(tr("Estadísticas"));
-    dlg.setMinimumWidth(400);
+    dlg.setMinimumWidth(560);
 
     auto *lay = new QVBoxLayout(&dlg);
 
@@ -146,8 +178,9 @@ void MainWindow::MostrarEstadisticas() {
     title->setAlignment(Qt::AlignCenter);
     lay->addWidget(title);
 
-    QTableWidget *table = new QTableWidget(3, 3);
-    table->setHorizontalHeaderLabels({tr("Juego"), tr("Jugadas"), tr("Ganadas")});
+    QTableWidget *table = new QTableWidget(3, 5);
+    table->setHorizontalHeaderLabels({tr("Juego"), tr("Jugadas"), tr("Ganadas"),
+                                      tr("Mejor tiempo"), tr("Mejor racha")});
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     table->verticalHeader()->setVisible(false);
     table->setEditTriggers(QTableWidget::NoEditTriggers);
@@ -166,6 +199,9 @@ void MainWindow::MostrarEstadisticas() {
         table->setItem(i, 0, new QTableWidgetItem(juegos[i].nombre));
         table->setItem(i, 1, new QTableWidgetItem(QString::number(m["played"].toInt())));
         table->setItem(i, 2, new QTableWidgetItem(QString::number(m["won"].toInt())));
+        const int mejor = m["bestTime"].toInt();
+        table->setItem(i, 3, new QTableWidgetItem(mejor > 0 ? FormatoTiempo(mejor) : QStringLiteral("—")));
+        table->setItem(i, 4, new QTableWidgetItem(QString::number(m["bestStreak"].toInt())));
     }
 
     lay->addWidget(table);
@@ -316,10 +352,17 @@ void MainWindow::ActualizarTitulo() {
 }
 
 void MainWindow::SeleccionarJuego(Juego tipo) {
+    QSettings s;
+    // Abandonar una partida empezada y sin ganar corta la racha
+    if (tablero->HayPartida() && !tablero->Ganada() && tablero->Movimientos() > 0) {
+        const QString k = "stats_" + QString::number(static_cast<int>(tablero->TipoJuego()));
+        QVariantMap st = s.value(k).toMap();
+        st["streak"] = 0;
+        s.setValue(k, st);
+    }
     GuardarPartida();
     juegoActual = tipo;
 
-    QSettings s;
     QString key = "stats_" + QString::number(static_cast<int>(tipo));
     QVariantMap stats = s.value(key).toMap();
     stats["played"] = stats["played"].toInt() + 1;

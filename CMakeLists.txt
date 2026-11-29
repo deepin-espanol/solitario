@@ -33,6 +33,7 @@ add_executable(solitario
     src/JuegoSpider.h src/JuegoSpider.cpp
     src/JuegoFreeCell.h src/JuegoFreeCell.cpp
     src/TableroWidget.h src/TableroWidget.cpp
+    src/Efectos.h src/FinPartida.h
     src/MainWindow.h src/MainWindow.cpp
     src/resources.qrc
 )

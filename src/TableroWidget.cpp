@@ -1,4 +1,6 @@
 #include "TableroWidget.h"
+#include "Efectos.h"
+#include "FinPartida.h"
 #include <QPainter>
 #include <QPainterPath>
 #include <QMouseEvent>
@@ -14,6 +16,10 @@
 #include <QUrl>
 #include <QDir>
 #include <QStandardPaths>
+#include <QHash>
+#include <QLineF>
+#include <QRandomGenerator>
+#include <algorithm>
 #include <cmath>
 
 static const char *kSndFlipData =
@@ -79,6 +85,18 @@ TableroWidget::TableroWidget(QWidget *parent) : QWidget(parent) {
     shuffleTimer.setTimerType(Qt::PreciseTimer);
     shuffleTimer.setInterval(16);
     connect(&shuffleTimer, &QTimer::timeout, this, &TableroWidget::AnimarBarajado);
+
+    reloj.start();
+    vueloTimer.setTimerType(Qt::PreciseTimer);
+    vueloTimer.setInterval(16);
+    connect(&vueloTimer, &QTimer::timeout, this, &TableroWidget::TicVuelos);
+    cascadaTimer.setTimerType(Qt::PreciseTimer);
+    cascadaTimer.setInterval(16);
+    connect(&cascadaTimer, &QTimer::timeout, this, &TableroWidget::TicCascada);
+
+    fin = new FinPartida(this);
+    fin->setTextos(tr("Ver mesa"), tr("Nueva partida"));
+    fin->alNuevaPartida = [this]() { emit NuevaPartidaPedida(); };
 
     QString sPath = SonidosPath();
     QByteArray flipData = GenerarTono(1200, 60);
@@ -158,6 +176,9 @@ void TableroWidget::IniciarJuego(Juego tipo) {
     puntuacion = 0;
     animTimer.stop();
     timerReloj.stop();
+    TerminarVuelos();
+    TerminarCascada();
+    fin->ocultar(true);
 
     switch (tipo) {
     case Juego::Klondike: klondike.Iniciar(dificultad); break;
@@ -201,8 +222,9 @@ void TableroWidget::IniciarJuego(Juego tipo) {
     if (!shuffleCards.isEmpty()) {
         float step = 0.04f;
         for (int i = 0; i < shuffleCards.size(); i++) {
-            shuffleCards[i].progress = qMin(1.0f, step * i);
+            shuffleCards[i].progress = -step * i;  // negativo: aun en el mazo
         }
+        tBarajadoUltimo = Ahora();
         shuffleTimer.start();
     } else {
         barajando = false;
@@ -216,10 +238,15 @@ void TableroWidget::IniciarJuego(Juego tipo) {
 }
 
 void TableroWidget::AnimarBarajado() {
+    // El avance depende del tiempo real, no del numero de tics: en equipos
+    // lentos el reparto dura lo mismo
+    const double t = Ahora();
+    const float paso = float(qBound(0.0, t - tBarajadoUltimo, 0.1) / 0.016 * 0.06);
+    tBarajadoUltimo = t;
     bool allDone = true;
     for (auto &sc : shuffleCards) {
         if (sc.progress < 1.0f) {
-            sc.progress = qMin(1.0f, sc.progress + 0.06f);
+            sc.progress = qMin(1.0f, sc.progress + paso);
             allDone = false;
         }
     }
@@ -298,7 +325,7 @@ void TableroWidget::paintEvent(QPaintEvent *) {
     if (barajando) {
         int w = AnchoCarta(), h = AltoCarta();
         for (auto &sc : shuffleCards) {
-            float t = 1.0f - std::pow(1.0f - sc.progress, 3);
+            float t = 1.0f - std::pow(1.0f - qMax(0.0f, sc.progress), 3);
             int x = sc.fromX + (int)((sc.toX - sc.fromX) * t);
             int y = sc.fromY + (int)((sc.toY - sc.fromY) * t);
             DibujarCartaBocaAbajo(p, x, y, w, h, (1.0f - t) * 0.3f);
@@ -311,6 +338,8 @@ void TableroWidget::paintEvent(QPaintEvent *) {
     case Juego::Spider:   DibujarSpider(p);   break;
     case Juego::FreeCell: DibujarFreeCell(p); break;
     }
+    DibujarVuelos(p);
+    if (!rastro.isNull()) p.drawImage(QPointF(0, 0), rastro);
 }
 
 void TableroWidget::DibujarFondo(QPainter &p) {
@@ -561,14 +590,13 @@ void TableroWidget::DibujarKlondike(QPainter &p) {
         p.setPen(QPen(QColor(255, 255, 255, 60), 1, Qt::DashLine));
         p.setBrush(QColor(255, 255, 255, 15));
         p.drawRoundedRect(r, 4, 4);
-        if (!klondike.Foundations()[i].Vacia()) {
-            DibujarCarta(p, klondike.Foundations()[i].Top(), x, topY, w, h);
-        }
+        const int top = TopVisible(klondike.Foundations()[i], 10 + i, cascada ? cascadaRestan.value(i) : -1);
+        if (top >= 0) DibujarCarta(p, klondike.Foundations()[i].cartas[top], x, topY, w, h);
     }
 
     int stockX = sx;
     QRect stockR(stockX, topY, w, h);
-    if (!klondike.Stock().isEmpty()) {
+    if (TopVisible(klondike.StockMonton(), 0, -1) >= 0) {
         DibujarCartaBocaAbajo(p, stockX, topY, w, h);
         DibujarStockCount(p, klondike.Stock().size(), stockX, topY, w, h);
     } else {
@@ -586,6 +614,7 @@ void TableroWidget::DibujarKlondike(QPainter &p) {
         const int i = waste.size() - visibles + k;
         const bool esTop = (i == waste.size() - 1);
         if (esTop && dragging && dragCol == -1) continue;
+        if (EnVuelo(1, i)) continue;
         DibujarCarta(p, waste[i], wasteX + k * WasteFan(), topY, w, h);
     }
 
@@ -602,6 +631,7 @@ void TableroWidget::DibujarKlondike(QPainter &p) {
             const Carta &c = klondike.Columnas()[i].cartas[j];
             int cy = colY + j * sy;
             if (dragging && i == dragCol && j >= dragIdx) continue;
+            if (EnVuelo(20 + i, j)) continue;
             if (c.bocaArriba) DibujarCarta(p, c, x, cy, w, h);
             else DibujarCartaBocaAbajo(p, x, cy, w, h);
         }
@@ -623,7 +653,10 @@ void TableroWidget::DibujarSpider(QPainter &p) {
     if (dragging) DibujarDropTarget(p, dropColResaltado);
 
     if (!spider.StockMonton().Vacia()) {
-        int remaining = spider.StockMonton().Tamanio() / 10;
+        int quietas = 0;  // las que vuelven al mazo al deshacer aun estan en el aire
+        for (int c = 0; c < spider.StockMonton().Tamanio(); c++)
+            if (!EnVuelo(0, c)) quietas++;
+        int remaining = quietas / 10;
         for (int i = 0; i < remaining && i < 5; i++) {
             DibujarCartaBocaAbajo(p, sx + i * 3, sx + i * 3, w, h);
         }
@@ -633,9 +666,10 @@ void TableroWidget::DibujarSpider(QPainter &p) {
     }
 
     for (int i = 0; i < 8; i++) {
-        if (!spider.Foundations()[i].Vacia()) {
+        const int top = TopVisible(spider.Foundations()[i], 10 + i, cascada ? cascadaRestan.value(i) : -1);
+        if (top >= 0) {
             int x = width() - (8 - i) * (w / 2 + 4);
-            DibujarCarta(p, spider.Foundations()[i].Top(), x, sx, w / 2, h * 2 / 3);
+            DibujarCarta(p, spider.Foundations()[i].cartas[top], x, sx, w / 2, h * 2 / 3);
         }
     }
 
@@ -652,6 +686,7 @@ void TableroWidget::DibujarSpider(QPainter &p) {
             const Carta &c = spider.Columnas()[i].cartas[j];
             int cy = colY + j * sy;
             if (dragging && i == dragCol && j >= dragIdx) continue;
+            if (EnVuelo(20 + i, j)) continue;
             if (c.bocaArriba) DibujarCarta(p, c, x, cy, w, h);
             else DibujarCartaBocaAbajo(p, x, cy, w, h);
         }
@@ -680,7 +715,7 @@ void TableroWidget::DibujarFreeCell(QPainter &p) {
         p.setPen(QPen(QColor(255, 255, 255, 60), 1, Qt::DashLine));
         p.setBrush(QColor(255, 255, 255, 15));
         p.drawRoundedRect(r, 4, 4);
-        if (!freecell.CeldasLibres()[i].EsVacia()) {
+        if (!freecell.CeldasLibres()[i].EsVacia() && !EnVuelo(30 + i, 0)) {
             DibujarCarta(p, freecell.CeldasLibres()[i], x, topY, w, h);
         }
     }
@@ -691,9 +726,8 @@ void TableroWidget::DibujarFreeCell(QPainter &p) {
         p.setPen(QPen(QColor(255, 255, 255, 60), 1, Qt::DashLine));
         p.setBrush(QColor(255, 255, 255, 15));
         p.drawRoundedRect(r, 4, 4);
-        if (!freecell.Foundations()[i].Vacia()) {
-            DibujarCarta(p, freecell.Foundations()[i].Top(), x, topY, w, h);
-        }
+        const int top = TopVisible(freecell.Foundations()[i], 10 + i, cascada ? cascadaRestan.value(i) : -1);
+        if (top >= 0) DibujarCarta(p, freecell.Foundations()[i].cartas[top], x, topY, w, h);
     }
 
     int colY = topY + h + sy * 2;
@@ -709,6 +743,7 @@ void TableroWidget::DibujarFreeCell(QPainter &p) {
             const Carta &c = freecell.Columnas()[i].cartas[j];
             int cy = colY + j * sy;
             if (dragging && i == dragCol && j >= dragIdx) continue;
+            if (EnVuelo(20 + i, j)) continue;
             DibujarCarta(p, c, x, cy, w, h);
         }
     }
@@ -799,23 +834,40 @@ int TableroWidget::HitTest(int mx, int my, int &col, int &idx) {
 void TableroWidget::mousePressEvent(QMouseEvent *event) {
     if (event->button() != Qt::LeftButton) return;
     if (barajando) return;
+    // Partida ganada: un clic adelanta (o vuelve a abrir) la tarjeta final
+    if (cascada || victoriaPendiente || fin->activa()) {
+        if (cascada && !fin->isVisible())
+            fin->mostrar(FinPartida::Victoria, finTitulo, finDetalle, finExtra, 0);
+        return;
+    }
+    TerminarVuelos();
 
     int col, idx;
     int hit = HitTest(event->pos().x(), event->pos().y(), col, idx);
 
     if (hit == 1) {
+        const QVector<Lugar> antes = Lugares();
         klondike.sacarDeStock();
         ReproducirSonido("flip");
         CalcularPuntuacion();
+        AnimarDesde(antes);
         update();
         return;
     }
     if (hit == 3) {
+        const QVector<Lugar> antes = Lugares();
         if (spider.sacarDeStock()) {
             DespuesDeJugada();
             ReproducirSonido("flip");
             CalcularPuntuacion();
+            AnimarDesde(antes);
             update();
+            if (HaGanado()) {
+                timerReloj.stop();
+                CalcularPuntuacion();
+                ReproducirSonido("win");
+                emit Gano();
+            }
             return;
         }
     }
@@ -880,7 +932,9 @@ void TableroWidget::IniciarDrag(int mx, int my) {
     if (tipoJuego == Juego::Klondike || tipoJuego == Juego::Spider) {
         if (!(*cartas)[idx].bocaArriba) {
             if (idx == cartas->size() - 1) {
+                const QVector<Lugar> antes = Lugares();
                 (*cartas)[idx].bocaArriba = true;
+                AnimarDesde(antes);
                 ReproducirSonido("flip");
                 update();
             }
@@ -969,17 +1023,23 @@ void TableroWidget::mouseReleaseEvent(QMouseEvent *event) {
     if (!dragging) return;
     dragging = false;
 
+    // Las cartas soltadas vuelan desde donde estan bajo el raton
+    QVector<Lugar> antes = Lugares();
+    AjustarArrastre(antes);
+
     int col, idx;
-    HitTest(event->pos().x(), event->pos().y(), col, idx);
+    // El tipo de zona (0 fundacion, 4 celda libre) evita confundir las
+    // celdas 1 y 2 de FreeCell (col -4 y -5) con las fundaciones 3 y 4.
+    const int hit = HitTest(event->pos().x(), event->pos().y(), col, idx);
     bool moved = false;
 
     if (tipoJuego == Juego::FreeCell && dragCol <= -4 && dragCol >= -7) {
         int celda = -(dragCol + 4);
         if (col >= 0) {
             moved = freecell.MoverAColumnaDesdeCeldaLibre(celda, col);
-        } else if (col <= -2 && col >= -5) {
+        } else if (hit == 0) {
             moved = freecell.MoverAFoundationDesdeCeldaLibre(celda);
-        } else if (col <= -4 && col >= -7 && col != dragCol) {
+        } else if (hit == 4 && col != dragCol) {
             int aCelda = -(col + 4);
             moved = freecell.MoverACeldaLibreDesdeCeldaLibre(celda, aCelda);
         }
@@ -992,14 +1052,14 @@ void TableroWidget::mouseReleaseEvent(QMouseEvent *event) {
         case Juego::Spider:   moved = spider.MoverAColumna(dragCol, dragIdx, col); break;
         case Juego::FreeCell: moved = freecell.MoverAColumna(dragCol, dragIdx, col); break;
         }
-    } else if (col <= -2 && col >= -5) {
+    } else if (hit == 0) {
         if (tipoJuego == Juego::Klondike) {
             if (dragCol == -1) moved = klondike.MoverAFoundation(-1, 0);
             else moved = klondike.MoverAFoundation(dragCol, dragIdx);
         } else if (tipoJuego == Juego::FreeCell) {
             if (dragCol >= 0) moved = freecell.MoverAFoundation(dragCol, dragIdx);
         }
-    } else if (col <= -4 && col >= -7) {
+    } else if (hit == 4) {
         if (tipoJuego == Juego::FreeCell && dragCol >= 0 && dragCartas.size() == 1) {
             moved = freecell.MoverACeldaLibre(dragCol, dragIdx);
         }
@@ -1023,6 +1083,7 @@ void TableroWidget::mouseReleaseEvent(QMouseEvent *event) {
         CalcularPuntuacion();
 
         DespuesDeJugada();
+        AnimarDesde(antes);
         update();
         if (HaGanado()) {
             timerReloj.stop();
@@ -1043,16 +1104,29 @@ bool TableroWidget::HaGanado() const {
 }
 
 void TableroWidget::resizeEvent(QResizeEvent *) {
+    // La estela de la cascada se conserva al cambiar el tamano
+    if (!rastro.isNull() && rastro.size() != size() * devicePixelRatioF()) {
+        QImage nueva(size() * devicePixelRatioF(), QImage::Format_ARGB32_Premultiplied);
+        nueva.setDevicePixelRatio(devicePixelRatioF());
+        nueva.fill(Qt::transparent);
+        QPainter p(&nueva);
+        p.drawImage(QPointF(0, 0), rastro);
+        p.end();
+        rastro = nueva;
+    }
+    TerminarVuelos();
     update();
 }
 
 void TableroWidget::mouseDoubleClickEvent(QMouseEvent *event) {
-    if (barajando) return;
+    if (barajando || cascada || victoriaPendiente || fin->activa()) return;
     snapeando = false;
     dragging = false;
     dragCartas.clear();
     animTimer.stop();
     dropColResaltado = -1;
+    TerminarVuelos();
+    const QVector<Lugar> antes = Lugares();
 
     int col, idx;
     int hit = HitTest(event->pos().x(), event->pos().y(), col, idx);
@@ -1087,6 +1161,7 @@ void TableroWidget::mouseDoubleClickEvent(QMouseEvent *event) {
         emit MovimientosChanged(movimientos);
         CalcularPuntuacion();
         DespuesDeJugada();
+        AnimarDesde(antes);
         update();
         if (HaGanado()) {
             timerReloj.stop();
@@ -1190,6 +1265,9 @@ int TableroWidget::WasteTopOffset() const {
 }
 
 void TableroWidget::Deshacer() {
+    if (barajando || cascada || victoriaPendiente || fin->activa()) return;
+    TerminarVuelos();
+    const QVector<Lugar> antes = Lugares();
     bool ok = false;
     switch (tipoJuego) {
     case Juego::Klondike: ok = klondike.Deshacer(); break;
@@ -1200,11 +1278,15 @@ void TableroWidget::Deshacer() {
         movimientos++;
         emit MovimientosChanged(movimientos);
         CalcularPuntuacion();
+        AnimarDesde(antes);
         update();
     }
 }
 
 void TableroWidget::Rehacer() {
+    if (barajando || cascada || victoriaPendiente || fin->activa()) return;
+    TerminarVuelos();
+    const QVector<Lugar> antes = Lugares();
     bool ok = false;
     switch (tipoJuego) {
     case Juego::Klondike: ok = klondike.Rehacer(); break;
@@ -1215,6 +1297,7 @@ void TableroWidget::Rehacer() {
         movimientos++;
         emit MovimientosChanged(movimientos);
         CalcularPuntuacion();
+        AnimarDesde(antes);
         update();
     }
 }
@@ -1365,6 +1448,9 @@ static bool MesaValida(Juego tipo, const QJsonObject &root)
 }
 
 bool TableroWidget::IniciarJuegoFromJson(const QString &json) {
+    TerminarVuelos();
+    TerminarCascada();
+    fin->ocultar(true);
     QJsonDocument doc = QJsonDocument::fromJson(json.toUtf8());
     if (doc.isNull() || !doc.isObject()) return false;
     QJsonObject root = doc.object();
@@ -1454,4 +1540,349 @@ bool TableroWidget::HayPartida() const {
 bool TableroWidget::HayPartidaGuardada() {
     QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     return QFile::exists(path + "/partida.json");
+}
+
+// ------------------------------------------------------------------ Vuelos
+
+int TableroWidget::NumFundaciones() const {
+    return tipoJuego == Juego::Spider ? 8 : 4;
+}
+
+const Monton &TableroWidget::Fundacion(int i) const {
+    switch (tipoJuego) {
+    case Juego::Spider:   return spider.Foundations()[i];
+    case Juego::FreeCell: return freecell.Foundations()[i];
+    default:              return klondike.Foundations()[i];
+    }
+}
+
+QRect TableroWidget::FundacionRect(int i) const {
+    const int w = AnchoCarta(), h = AltoCarta();
+    if (tipoJuego == Juego::Spider)
+        return QRect(width() - (8 - i) * (w / 2 + 4), EspaciadoX(), w / 2, h * 2 / 3);
+    return QRect(FundacionX(i), EspaciadoY(), w, h);
+}
+
+// Indice de la carta mas alta del monton que no esta en el aire (o -1).
+// `limite` >= 0 recorta el monton (cartas que ya salieron en la cascada).
+int TableroWidget::TopVisible(const Monton &m, int pila, int limite) const {
+    int k = (limite >= 0 ? qMin(limite, m.Tamanio()) : m.Tamanio()) - 1;
+    while (k >= 0 && EnVuelo(pila, k)) --k;
+    return k;
+}
+
+// Donde se dibuja cada carta de la mesa ahora mismo. Pilas: 0 mazo,
+// 1 descarte, 10+ fundaciones, 20+ columnas, 30+ celdas libres.
+QVector<TableroWidget::Lugar> TableroWidget::Lugares() const {
+    QVector<Lugar> v;
+    const int w = AnchoCarta(), h = AltoCarta(), sx = EspaciadoX(), sy = EspaciadoY();
+    const int topY = sy;
+    auto columnas = [&](const QVector<Monton> &cols, int colY, bool siempreCara) {
+        for (int i = 0; i < cols.size(); ++i) {
+            const int x = sx + i * (w + sx);
+            for (int j = 0; j < cols[i].Tamanio(); ++j) {
+                const Carta &c = cols[i].cartas[j];
+                v.append({20 + i, j, QRectF(x, colY + j * sy, w, h), siempreCara || c.bocaArriba, c});
+            }
+        }
+    };
+    auto fundaciones = [&](const QVector<Monton> &fs) {
+        for (int i = 0; i < fs.size(); ++i) {
+            const QRectF r = FundacionRect(i);
+            for (int j = 0; j < fs[i].Tamanio(); ++j)
+                v.append({10 + i, j, r, true, fs[i].cartas[j]});
+        }
+    };
+    switch (tipoJuego) {
+    case Juego::Klondike: {
+        const auto &stock = klondike.Stock();
+        for (int j = 0; j < stock.size(); ++j)
+            v.append({0, j, QRectF(sx, topY, w, h), false, stock[j]});
+        const auto &waste = klondike.Waste();
+        const int n = waste.size();
+        const int visibles = qMin(n, klondike.CartasPorRobo() == 3 ? 3 : 1);
+        const int wasteX = sx + w + sx;
+        for (int j = 0; j < n; ++j) {
+            const int k = j - (n - visibles);
+            v.append({1, j, QRectF(wasteX + qMax(0, k) * WasteFan(), topY, w, h), true, waste[j]});
+        }
+        fundaciones(klondike.Foundations());
+        columnas(klondike.Columnas(), topY + h + sy * 2, false);
+        break;
+    }
+    case Juego::Spider: {
+        const auto &stock = spider.StockMonton().cartas;
+        for (int j = 0; j < stock.size(); ++j) {
+            const int g = qMin(j / 10, 4);
+            v.append({0, j, QRectF(sx + g * 3, sx + g * 3, w, h), false, stock[j]});
+        }
+        fundaciones(spider.Foundations());
+        columnas(spider.Columnas(), sx + h + sy * 2, false);
+        break;
+    }
+    case Juego::FreeCell: {
+        const auto &celdas = freecell.CeldasLibres();
+        for (int i = 0; i < celdas.size(); ++i)
+            if (!celdas[i].EsVacia())
+                v.append({30 + i, 0, QRectF(sx + i * (w + sx), topY, w, h), true, celdas[i]});
+        fundaciones(freecell.Foundations());
+        columnas(freecell.Columnas(), topY + h + sy * 2, true);
+        break;
+    }
+    }
+    return v;
+}
+
+// Las cartas que se estaban arrastrando estan bajo el raton, no en su pila
+void TableroWidget::AjustarArrastre(QVector<Lugar> &lugares) const {
+    if (dragCartas.isEmpty()) return;
+    const int w = AnchoCarta(), h = AltoCarta(), sy = EspaciadoY();
+    int pila, desde;
+    if (dragCol >= 0) { pila = 20 + dragCol; desde = dragIdx; }
+    else if (dragCol == -1 && tipoJuego == Juego::Klondike) { pila = 1; desde = klondike.Waste().size() - 1; }
+    else if (dragCol <= -4 && dragCol >= -7) { pila = 30 - (dragCol + 4); desde = 0; }
+    else return;
+    for (Lugar &l : lugares)
+        if (l.pila == pila && l.idx >= desde)
+            l.r = QRectF(dragMouseFinal.x() - w / 2, dragMouseFinal.y() + (l.idx - desde) * sy, w, h);
+}
+
+void TableroWidget::AnimarDesde(const QVector<Lugar> &antes) {
+    const QVector<Lugar> despues = Lugares();
+    const double t = Ahora();
+    auto clave = [](const Carta &c) { return int(c.palo) * 16 + c.valor; };
+
+    // Emparejar cada carta con su posicion anterior. En Spider hay cartas
+    // repetidas: primero las que no se han movido y luego la mas cercana.
+    QHash<int, QVector<int>> libres;
+    for (int k = 0; k < antes.size(); ++k) libres[clave(antes[k].c)].append(k);
+    QVector<int> pareja(despues.size(), -1);
+    for (int n = 0; n < despues.size(); ++n) {
+        auto &lista = libres[clave(despues[n].c)];
+        for (int q = 0; q < lista.size(); ++q) {
+            const Lugar &a = antes[lista[q]];
+            if (a.pila == despues[n].pila && a.idx == despues[n].idx && a.r == despues[n].r) {
+                pareja[n] = lista[q];
+                lista.remove(q);
+                break;
+            }
+        }
+    }
+    for (int n = 0; n < despues.size(); ++n) {
+        if (pareja[n] >= 0) continue;
+        auto &lista = libres[clave(despues[n].c)];
+        if (lista.isEmpty()) continue;
+        int mejor = 0;
+        double dmin = 1e18;
+        for (int q = 0; q < lista.size(); ++q) {
+            const double d = QLineF(antes[lista[q]].r.center(), despues[n].r.center()).length();
+            if (d < dmin) { dmin = d; mejor = q; }
+        }
+        pareja[n] = lista[mejor];
+        lista.remove(mejor);
+    }
+
+    QVector<Vuelo> nuevos;
+    QVector<int> origen;  // pila de la que sale cada vuelo
+    for (int n = 0; n < despues.size(); ++n) {
+        if (pareja[n] < 0) continue;
+        const Lugar &a = antes[pareja[n]];
+        const Lugar &d = despues[n];
+        const double dist = QLineF(a.r.topLeft(), d.r.topLeft()).length();
+        const bool mueve = dist > 0.5 || std::abs(a.r.width() - d.r.width()) > 0.5;
+        if (!mueve && a.cara == d.cara) continue;
+        Vuelo v{d.pila, d.idx, a.r, d.r, a.cara, d.cara, d.c, t, 0.0};
+        // Una carta que solo se da la vuelta espera a que se vayan las de encima
+        v.dur = mueve ? 0.16 + qMin(0.2, dist / 2200.0) : 0.22;
+        if (!mueve) v.t0 += 0.1;
+        nuevos.append(v);
+        origen.append(a.pila);
+    }
+
+    // Escalonar: lo que va a las fundaciones sube de una en una, por valor;
+    // lo que sale del mazo (robar, repartir en Spider) se reparte en orden.
+    QVector<int> aFund, delMazo;
+    for (int k = 0; k < nuevos.size(); ++k) {
+        if (nuevos[k].pila >= 10 && nuevos[k].pila < 20 && !(origen[k] >= 10 && origen[k] < 20)) aFund.append(k);
+        else if (origen[k] == 0 && nuevos[k].pila != 0) delMazo.append(k);
+    }
+    if (aFund.size() >= 2) {
+        std::sort(aFund.begin(), aFund.end(), [&](int x, int y) {
+            if (nuevos[x].c.valor != nuevos[y].c.valor) return nuevos[x].c.valor < nuevos[y].c.valor;
+            return nuevos[x].pila < nuevos[y].pila;
+        });
+        const double base = (nuevos.size() > aFund.size()) ? 0.12 : 0.0;
+        for (int n = 0; n < aFund.size(); ++n) nuevos[aFund[n]].t0 = t + base + n * 0.06;
+    }
+    if (delMazo.size() >= 2) {
+        std::sort(delMazo.begin(), delMazo.end(), [&](int x, int y) {
+            if (nuevos[x].idx != nuevos[y].idx) return nuevos[x].idx < nuevos[y].idx;
+            return nuevos[x].pila < nuevos[y].pila;
+        });
+        for (int n = 0; n < delMazo.size(); ++n) nuevos[delMazo[n]].t0 = t + n * 0.05;
+    }
+
+    vuelos = nuevos;
+    enVuelo.clear();
+    for (const Vuelo &v : vuelos) enVuelo.insert(v.pila * 1000 + v.idx);
+    if (!vuelos.isEmpty() && !vueloTimer.isActive()) vueloTimer.start();
+}
+
+void TableroWidget::TerminarVuelos() {
+    vuelos.clear();
+    enVuelo.clear();
+    vueloTimer.stop();
+}
+
+void TableroWidget::TicVuelos() {
+    const double t = Ahora();
+    for (int k = vuelos.size() - 1; k >= 0; --k) {
+        if (t >= vuelos[k].t0 + vuelos[k].dur) {
+            enVuelo.remove(vuelos[k].pila * 1000 + vuelos[k].idx);
+            vuelos.removeAt(k);
+        }
+    }
+    if (vuelos.isEmpty()) {
+        vueloTimer.stop();
+        if (victoriaPendiente) IniciarCascada();
+    }
+    update();
+}
+
+void TableroWidget::DibujarCartaGiro(QPainter &p, const Carta &c, const QRectF &r, bool cara,
+                                     double escalaX, float lift) {
+    p.save();
+    if (escalaX < 0.999) {
+        p.translate(r.center());
+        p.scale(qMax(0.02, escalaX), 1.0);
+        p.translate(-r.center());
+    }
+    const QRect ri = r.toRect();
+    if (cara) DibujarCarta(p, c, ri.x(), ri.y(), ri.width(), ri.height(), lift);
+    else DibujarCartaBocaAbajo(p, ri.x(), ri.y(), ri.width(), ri.height(), lift);
+    p.restore();
+}
+
+void TableroWidget::DibujarVuelos(QPainter &p) {
+    if (vuelos.isEmpty()) return;
+    const double t = Ahora();
+    // Primero las que esperan su turno, despues las que vuelan (las que
+    // salieron mas tarde, encima)
+    QVector<int> orden(vuelos.size());
+    for (int k = 0; k < orden.size(); ++k) orden[k] = k;
+    std::stable_sort(orden.begin(), orden.end(), [&](int a, int b) {
+        const bool ea = t < vuelos[a].t0, eb = t < vuelos[b].t0;
+        if (ea != eb) return ea;
+        if (vuelos[a].t0 != vuelos[b].t0) return vuelos[a].t0 < vuelos[b].t0;
+        return vuelos[a].idx < vuelos[b].idx;
+    });
+    for (int k : orden) {
+        const Vuelo &v = vuelos[k];
+        const double u = (t - v.t0) / v.dur;
+        if (u < 0) {
+            DibujarCartaGiro(p, v.c, v.desde, v.caraDesde, 1.0, 0.0f);
+            continue;
+        }
+        const double e = Efectos::salidaCubica(u);
+        const QRectF r = Efectos::mezclar(v.desde, v.hasta, e);
+        const bool mueve = v.desde.topLeft() != v.hasta.topLeft();
+        const float lift = mueve ? float(std::sin(Efectos::limitar(u) * M_PI) * 0.7) : 0.0f;
+        double escala = 1.0;
+        bool cara = v.caraHasta;
+        if (v.caraDesde != v.caraHasta) {
+            escala = std::abs(1.0 - 2.0 * Efectos::limitar(u));
+            cara = u < 0.5 ? v.caraDesde : v.caraHasta;
+        }
+        DibujarCartaGiro(p, v.c, r, cara, escala, lift);
+    }
+}
+
+// ---------------------------------------------------------------- Victoria
+
+void TableroWidget::MostrarVictoria(const QString &titulo, const QString &detalle, const QString &extra) {
+    finTitulo = titulo;
+    finDetalle = detalle;
+    finExtra = extra;
+    // Primero terminan de subir las ultimas cartas a las fundaciones
+    if (!vuelos.isEmpty()) victoriaPendiente = true;
+    else IniciarCascada();
+}
+
+void TableroWidget::IniciarCascada() {
+    TerminarCascada();
+    const qreal dpr = devicePixelRatioF();
+    rastro = QImage(size() * dpr, QImage::Format_ARGB32_Premultiplied);
+    rastro.setDevicePixelRatio(dpr);
+    rastro.fill(Qt::transparent);
+    for (int i = 0; i < NumFundaciones(); ++i) cascadaRestan.append(Fundacion(i).Tamanio());
+    cascada = true;
+    cascadaSiguiente = 0;
+    tCascadaUltimo = Ahora();
+    tCascadaLanz = tCascadaUltimo + 0.2;
+    cascadaTimer.start();
+    fin->mostrar(FinPartida::Victoria, finTitulo, finDetalle, finExtra, 2800);
+}
+
+void TableroWidget::TerminarCascada() {
+    cascada = false;
+    victoriaPendiente = false;
+    cascadaTimer.stop();
+    rebotes.clear();
+    cascadaRestan.clear();
+    rastro = QImage();
+}
+
+void TableroWidget::TicCascada() {
+    const double t = Ahora();
+    const double dt = qBound(0.0, t - tCascadaUltimo, 0.05);
+    tCascadaUltimo = t;
+    const int w = AnchoCarta(), h = AltoCarta();
+    auto *rng = QRandomGenerator::global();
+
+    // Sale una carta cada poco, de cada fundacion por turnos (de K hacia A)
+    while (t >= tCascadaLanz) {
+        const int n = cascadaRestan.size();
+        int f = -1;
+        for (int k = 0; k < n; ++k) {
+            const int c = (cascadaSiguiente + k) % n;
+            if (cascadaRestan[c] > 0) { f = c; break; }
+        }
+        if (f < 0) break;
+        cascadaSiguiente = (f + 1) % n;
+        const int idx = --cascadaRestan[f];
+        Rebote r;
+        r.c = Fundacion(f).cartas[idx];
+        const QRect fr = FundacionRect(f);
+        r.pos = QPointF(qMin(fr.left(), width() - w), fr.top());
+        // Casi siempre hacia el lado con mas espacio
+        double vx = 170 + rng->generateDouble() * 260;
+        const bool haciaIzq = fr.center().x() > width() / 2;
+        if (haciaIzq != (rng->bounded(5) == 0)) vx = -vx;
+        r.vel = QPointF(vx, -rng->generateDouble() * 420);
+        rebotes.append(r);
+        tCascadaLanz += 0.085;
+    }
+
+    QPainter p(&rastro);
+    p.setRenderHint(QPainter::Antialiasing);
+    for (int k = rebotes.size() - 1; k >= 0; --k) {
+        Rebote &r = rebotes[k];
+        r.vel.ry() += 1700 * dt;
+        r.pos += r.vel * dt;
+        if (r.pos.y() + h > height()) {
+            r.pos.setY(height() - h);
+            r.vel.ry() = -std::abs(r.vel.y()) * 0.74;
+        }
+        if (r.pos.x() > width() || r.pos.x() + w < 0) {
+            rebotes.removeAt(k);
+            continue;
+        }
+        DibujarCarta(p, r.c, int(r.pos.x()), int(r.pos.y()), w, h);
+    }
+    p.end();
+
+    bool quedan = false;
+    for (int c : cascadaRestan) quedan = quedan || c > 0;
+    if (!quedan && rebotes.isEmpty()) cascadaTimer.stop();
+    update();
 }

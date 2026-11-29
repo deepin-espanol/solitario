@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="pl_PL">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>Pokaż stół</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Nowa gra</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>Gratulacje</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>Wygrałeś!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (Klasyczny)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>Zakończ</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>Wynik: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>Nowy rekord!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>Rekord: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>Najlepszy czas: %1 · Wygrane: %2 z %3 · Seria: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>Wygrałeś!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1 rozwiązany w %2, ruchy: %3.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>Najlepszy czas</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>Najlepsza seria</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>Gra w pasjansa</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>Pokaż stół</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Nowa gra</translation>
     </message>
 </context>
 <context>

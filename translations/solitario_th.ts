@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="th_TH">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>ดูโต๊ะ</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>เกมใหม่</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>ยินดีด้วย</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>คุณชนะแล้ว!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (คลาสสิก)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>ออก</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>คะแนน: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>สถิติใหม่!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>สถิติ: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>เวลาดีที่สุด: %1 · ชนะ: %2 จาก %3 · ชนะติดกัน: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>คุณชนะ!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1 สำเร็จใน %2 ด้วย %3 ตา</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>เวลาดีที่สุด</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>ชนะติดกันสูงสุด</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>เกมโซลิแทร์</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>ดูโต๊ะ</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>เกมใหม่</translation>
     </message>
 </context>
 <context>

@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>View table</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>New game</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>Congratulations</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>You won the game!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (Classic)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>Quit</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>Score: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>New record!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>Record: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>Best time: %1 · Wins: %2 of %3 · Streak: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>You won!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1 solved in %2 with %3 moves.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>Best time</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>Best streak</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>Solitaire game</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>View table</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>New game</translation>
     </message>
 </context>
 <context>

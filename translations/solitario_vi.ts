@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="vi_VN">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>Xem bàn</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Ván mới</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>Chúc mừng</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>Bạn đã thắng!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (Cổ điển)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>Thoát</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>Điểm: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>Kỷ lục mới!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>Kỷ lục: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>Thời gian tốt nhất: %1 · Thắng: %2/%3 · Chuỗi: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>Bạn đã thắng!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>Đã giải %1 trong %2 với %3 nước đi.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>Thời gian tốt nhất</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>Chuỗi dài nhất</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>Trò chơi Solitaire</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>Xem bàn</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Ván mới</translation>
     </message>
 </context>
 <context>

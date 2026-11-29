@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="fr_FR">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>Voir la table</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Nouvelle partie</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>Félicitations</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>Vous avez gagné !</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (Classique)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>Quitter</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>Score : %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>Nouveau record !</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>Record : %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>Meilleur temps : %1 · Victoires : %2 sur %3 · Série : %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>Vous avez gagné !</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1 résolu en %2 avec %3 coups.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>Meilleur temps</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>Meilleure série</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>Jeu de solitaire</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>Voir la table</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Nouvelle partie</translation>
     </message>
 </context>
 <context>

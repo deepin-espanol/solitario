@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="ko_KR">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>테이블 보기</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>새 게임</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>축하합니다</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>게임에서 이겼습니다!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>클론타이크 (클래식)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>종료</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>점수: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>신기록!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>기록: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>최고 시간: %1 · 승리: %2 / %3 · 연승: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>승리했습니다!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1을(를) %2 동안 %3수로 완료했습니다.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>최고 시간</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>최다 연승</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>솔리테어 게임</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>테이블 보기</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>새 게임</translation>
     </message>
 </context>
 <context>

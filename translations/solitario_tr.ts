@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="tr_TR">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>Masayı gör</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Yeni oyun</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>Tebrikler</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>Oyunu kazandınız!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (Klasik)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>Çıkış</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>Puan: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>Yeni rekor!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>Rekor: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>En iyi süre: %1 · Galibiyet: %2 / %3 · Seri: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>Kazandınız!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1, %2 sürede %3 hamleyle çözüldü.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>En iyi süre</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>En iyi seri</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>Solitaire oyunu</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>Masayı gör</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>Yeni oyun</translation>
     </message>
 </context>
 <context>

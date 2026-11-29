@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="hi_IN">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>मेज़ देखें</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>नया खेल</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>बधाई हो</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>आप जीत गए!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike (क्लासिक)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>बाहर निकलें</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>अंक: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>नया रिकॉर्ड!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>रिकॉर्ड: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>सर्वश्रेष्ठ समय: %1 · जीत: %3 में से %2 · लगातार: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>आप जीत गए!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1 को %2 में %3 चालों में हल किया।</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>सर्वश्रेष्ठ समय</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>सबसे लंबी जीत</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>सॉलिटेयर खेल</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>मेज़ देखें</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>नया खेल</translation>
     </message>
 </context>
 <context>

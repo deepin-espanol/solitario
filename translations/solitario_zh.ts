@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>查看牌桌</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>新游戏</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>恭喜</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>你赢了！</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>Klondike（经典）</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>退出</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>得分：%1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>新纪录！</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>纪录：%1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>最佳用时：%1 · 胜利：%2 / %3 · 连胜：%4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>你赢了！</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>%1 用时 %2，共 %3 步完成。</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>最佳用时</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>最长连胜</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>纸牌游戏</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>查看牌桌</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>新游戏</translation>
     </message>
 </context>
 <context>

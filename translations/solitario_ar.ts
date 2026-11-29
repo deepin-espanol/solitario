@@ -1,16 +1,19 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="ar_SA">
 <context>
+    <name>FinPartida</name>
+    <message>
+        <source>Ver tablero</source>
+        <translation>عرض الطاولة</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>لعبة جديدة</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
-    <message>
-        <source>Felicidades</source>
-        <translation>تهانينا</translation>
-    </message>
-    <message>
-        <source>Has ganado el juego!</source>
-        <translation>لقد فزت باللعبة!</translation>
-    </message>
     <message>
         <source>Klondike (Clásico)</source>
         <translation>كلوندايك (كلاسيكي)</translation>
@@ -99,12 +102,55 @@
         <source>Salir</source>
         <translation>خروج</translation>
     </message>
+    <message>
+        <source>Puntuación: %1</source>
+        <translation>النقاط: %1</translation>
+    </message>
+    <message>
+        <source>¡Nuevo récord!</source>
+        <translation>رقم قياسي جديد!</translation>
+    </message>
+    <message>
+        <source>Récord: %1</source>
+        <translation>الرقم القياسي: %1</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo: %1 · Victorias: %2 de %3 · Racha: %4</source>
+        <translation>أفضل وقت: %1 · الانتصارات: %2 من %3 · السلسلة: %4</translation>
+    </message>
+    <message>
+        <source>¡Has ganado!</source>
+        <translation>لقد فزت!</translation>
+    </message>
+    <message>
+        <source>%1 resuelto en %2 con %3 movimientos.</source>
+        <translation>تم حل %1 في %2 بـ %3 نقلة.</translation>
+    </message>
+    <message>
+        <source>Mejor tiempo</source>
+        <translation>أفضل وقت</translation>
+    </message>
+    <message>
+        <source>Mejor racha</source>
+        <translation>أطول سلسلة</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Juego de Solitario</source>
         <translation>لعبة سوليتير</translation>
+    </message>
+</context>
+<context>
+    <name>TableroWidget</name>
+    <message>
+        <source>Ver mesa</source>
+        <translation>عرض الطاولة</translation>
+    </message>
+    <message>
+        <source>Nueva partida</source>
+        <translation>لعبة جديدة</translation>
     </message>
 </context>
 <context>
