@@ -474,77 +474,186 @@ void TableroWidget::DibujarSombra(QPainter &p, int x, int y, int w, int h, int b
     p.restore();
 }
 
-void TableroWidget::DibujarCartaBocaAbajo(QPainter &p, int x, int y, int w, int h, float lift) {
-    QRect r(x, y, w, h);
+void TableroWidget::SetReverso(int diseno) {
+    reverso = qBound(0, diseno, NUM_REVERSOS - 1);
+    cacheReverso.clear();
+    update();
+}
 
-    int blur = int(lift * 14);
-    if (blur > 0) DibujarSombra(p, x, y, w, h, blur, QColor(0, 0, 0, int(120 * lift)));
+// El reverso se dibuja una vez por tamano y se guarda: en Spider puede haber
+// decenas de cartas boca abajo en pantalla y se repinta 60 veces por segundo.
+QPixmap TableroWidget::PixmapReverso(int w, int h) const {
+    const qreal dpr = devicePixelRatioF();
+    const quint64 clave = (quint64(w) << 32) | (quint64(h) << 8) | quint64(qRound(dpr * 4));
+    auto it = cacheReverso.constFind(clave);
+    if (it != cacheReverso.constEnd()) return *it;
 
-    QColor rojoBase(213, 51, 51);
-    QColor dorado(218, 165, 32);
-    QColor doradoClaro(240, 200, 80, 120);
+    struct Paleta { QColor claro, base, oscuro, acento; };
+    static const Paleta paletas[NUM_REVERSOS] = {
+        {QColor(214, 58, 66),  QColor(168, 28, 40), QColor(96, 10, 22),  QColor(236, 196, 104)},  // rojo
+        {QColor(64, 108, 204), QColor(32, 64, 150), QColor(14, 28, 82),  QColor(226, 232, 248)},  // azul
+        {QColor(40, 156, 106), QColor(16, 112, 74), QColor(6, 58, 38),   QColor(236, 204, 120)},  // verde
+        {QColor(70, 66, 76),   QColor(36, 34, 42),  QColor(10, 10, 14),  QColor(222, 180, 84)},   // negro y oro
+        {QColor(64, 170, 255), QColor(20, 112, 222), QColor(10, 48, 130), QColor(240, 248, 255)}, // deepin
+    };
+    const Paleta &pal = paletas[reverso];
 
-    p.setPen(QPen(dorado, 1.5));
-    p.setBrush(rojoBase);
-    p.drawRoundedRect(r, 4, 4);
+    QPixmap pix(QSize(w, h) * dpr);
+    pix.setDevicePixelRatio(dpr);
+    pix.fill(Qt::transparent);
+    QPainter p(&pix);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
 
-    p.setPen(QPen(doradoClaro, 0.8));
-    p.setBrush(Qt::NoBrush);
-    p.drawRoundedRect(r.adjusted(3, 3, -3, -3), 3, 3);
+    const QRectF r(0.5, 0.5, w - 1.0, h - 1.0);
+    const qreal radio = qMax<qreal>(4, w * 0.07);
+
+    // Margen blanco, como en una baraja de verdad
+    p.setPen(QPen(QColor(150, 150, 150), 1));
+    p.setBrush(QColor(250, 249, 244));
+    p.drawRoundedRect(r, radio, radio);
+
+    // Panel de color con degradado radial (mas claro en el centro)
+    const qreal m = qMax<qreal>(3, w * 0.075);
+    const QRectF panel = r.adjusted(m, m, -m, -m);
+    const qreal rp = qMax<qreal>(2, radio - m * 0.6);
+    QPainterPath formaPanel;
+    formaPanel.addRoundedRect(panel, rp, rp);
+    QRadialGradient g(panel.center(), qMax(panel.width(), panel.height()) * 0.75);
+    g.setColorAt(0, pal.claro);
+    g.setColorAt(0.55, pal.base);
+    g.setColorAt(1, pal.oscuro);
+    p.setPen(Qt::NoPen);
+    p.setBrush(g);
+    p.drawPath(formaPanel);
 
     p.save();
-    p.setClipRegion(QRegion(r.adjusted(5, 5, -5, -5)));
-
-    int step = qMax(6, w / 5);
-    p.setPen(QPen(doradoClaro, 0.5));
-    for (int sx2 = r.left() + 6; sx2 < r.right() - 2; sx2 += step) {
-        for (int sy2 = r.top() + 6; sy2 < r.bottom() - 2; sy2 += step) {
-            int hs = step / 6;
-            QPointF diamond[] = {
-                QPointF(sx2, sy2 - hs),
-                QPointF(sx2 + hs, sy2),
-                QPointF(sx2, sy2 + hs),
-                QPointF(sx2 - hs, sy2)
-            };
-            p.drawPolygon(diamond, 4);
+    p.setClipPath(formaPanel);
+    // Celosia diagonal fina con un rombo en cada cruce
+    const qreal paso = qMax<qreal>(5, w / 7.0);
+    QColor linea = pal.acento;
+    linea.setAlpha(46);
+    p.setPen(QPen(linea, qMax<qreal>(0.6, w / 110.0)));
+    for (qreal d = -panel.height(); d < panel.width() + panel.height(); d += paso) {
+        p.drawLine(QPointF(panel.left() + d, panel.top()), QPointF(panel.left() + d - panel.height(), panel.bottom()));
+        p.drawLine(QPointF(panel.left() + d, panel.top()), QPointF(panel.left() + d + panel.height(), panel.bottom()));
+    }
+    QColor punto = pal.acento;
+    punto.setAlpha(70);
+    p.setPen(Qt::NoPen);
+    p.setBrush(punto);
+    const qreal rd = qMax<qreal>(0.8, paso * 0.11);
+    for (qreal yy = panel.top(); yy < panel.bottom() + paso; yy += paso / 2) {
+        const int fila = qRound((yy - panel.top()) / (paso / 2));
+        for (qreal xx = panel.left() + ((fila % 2) ? paso / 2 : 0); xx < panel.right() + paso; xx += paso) {
+            QPolygonF rombo({QPointF(xx, yy - rd * 1.6), QPointF(xx + rd, yy), QPointF(xx, yy + rd * 1.6), QPointF(xx - rd, yy)});
+            p.drawPolygon(rombo);
         }
     }
+    // Brillo suave arriba
+    QLinearGradient brillo(panel.topLeft(), QPointF(panel.left(), panel.top() + panel.height() * 0.45));
+    brillo.setColorAt(0, QColor(255, 255, 255, 46));
+    brillo.setColorAt(1, QColor(255, 255, 255, 0));
+    p.fillRect(panel, brillo);
+    p.restore();
 
-    int cx = x + w/2;
-    int cy = y + h/2;
-    int medSize = qMin(w, h) / 3;
-
-    p.setPen(QPen(dorado, 1.5));
+    // Marco doble del panel
+    const qreal grosor = qMax<qreal>(0.8, w / 70.0);
     p.setBrush(Qt::NoBrush);
-    p.drawEllipse(QPointF(cx, cy), medSize, medSize);
+    p.setPen(QPen(pal.acento, grosor));
+    const QRectF marco = panel.adjusted(grosor * 2.2, grosor * 2.2, -grosor * 2.2, -grosor * 2.2);
+    p.drawRoundedRect(marco, rp * 0.7, rp * 0.7);
+    QColor fino = pal.acento;
+    fino.setAlpha(140);
+    p.setPen(QPen(fino, grosor * 0.55));
+    p.drawRoundedRect(marco.adjusted(grosor * 2, grosor * 2, -grosor * 2, -grosor * 2), rp * 0.5, rp * 0.5);
 
-    p.setPen(QPen(doradoClaro, 1.2));
-    p.drawEllipse(QPointF(cx, cy), medSize * 0.70, medSize * 0.70);
-
-    p.drawLine(cx - medSize, cy, cx + medSize, cy);
-    p.drawLine(cx, cy - medSize, cx, cy + medSize);
-
-    p.setPen(QPen(dorado, 2.5));
-    p.setBrush(dorado);
-    p.drawEllipse(QPointF(cx, cy), 3, 3);
-
-    int cornerPad = qMax(4, w / 10);
-    int cornerSize = qMax(4, w / 12);
-    QPointF corners[] = {
-        {qreal(x + cornerPad), qreal(y + cornerPad)},
-        {qreal(x + w - cornerPad - cornerSize), qreal(y + cornerPad)},
-        {qreal(x + cornerPad), qreal(y + h - cornerPad - cornerSize)},
-        {qreal(x + w - cornerPad - cornerSize), qreal(y + h - cornerPad - cornerSize)}
-    };
-    for (auto &cp : corners) {
-        p.setPen(QPen(dorado, 1.2));
-        p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(QRectF(cp.x(), cp.y(), cornerSize, cornerSize), 2, 2);
-        p.setBrush(dorado);
-        p.drawEllipse(QPointF(cp.x() + cornerSize/2, cp.y() + cornerSize/2), 1.5, 1.5);
+    // Adornos de esquina: un rombo con dos hojitas
+    const qreal ae = qMax<qreal>(3, w * 0.085);
+    const QPointF esquinas[] = {marco.topLeft() + QPointF(ae * 1.25, ae * 1.25), marco.topRight() + QPointF(-ae * 1.25, ae * 1.25),
+                                marco.bottomLeft() + QPointF(ae * 1.25, -ae * 1.25), marco.bottomRight() + QPointF(-ae * 1.25, -ae * 1.25)};
+    for (const QPointF &c : esquinas) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(pal.acento);
+        p.drawPolygon(QPolygonF({c + QPointF(0, -ae * 0.55), c + QPointF(ae * 0.4, 0), c + QPointF(0, ae * 0.55), c + QPointF(-ae * 0.4, 0)}));
+        QColor hoja = pal.acento;
+        hoja.setAlpha(150);
+        p.setBrush(hoja);
+        p.drawEllipse(c + QPointF(-ae * 0.75, 0), ae * 0.22, ae * 0.22);
+        p.drawEllipse(c + QPointF(ae * 0.75, 0), ae * 0.22, ae * 0.22);
     }
 
-    p.restore();
+    // Medallon central
+    const QPointF cen = panel.center();
+    const qreal rx = panel.width() * 0.34;
+    const qreal ry = qMin(panel.height() * 0.3, rx * 1.25);
+    QRadialGradient gm(cen, rx * 1.2);
+    gm.setColorAt(0, pal.base.lighter(115));
+    gm.setColorAt(1, pal.oscuro);
+    p.setBrush(gm);
+    p.setPen(QPen(pal.acento, grosor * 1.3));
+    p.drawEllipse(cen, rx, ry);
+    p.setPen(QPen(fino, grosor * 0.6));
+    p.setBrush(Qt::NoBrush);
+    p.drawEllipse(cen, rx * 0.84, ry * 0.84);
+
+    if (reverso == 4) {
+        // Logo de deepin sobre un disco blanco
+        static const QImage logo = QImage(QStringLiteral(":/deepin-logo-2.png")).copy(40, 8, 248, 248);
+        const qreal rl = qMin(rx, ry) * 0.74;
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(255, 255, 255, 235));
+        p.drawEllipse(cen, rl, rl);
+        if (!logo.isNull()) {
+            const qreal rLogo = rl * 0.9;
+            p.drawImage(QRectF(cen.x() - rLogo, cen.y() - rLogo, rLogo * 2, rLogo * 2), logo);
+        }
+    } else {
+        // Roseton de ocho petalos
+        const qreal rr = qMin(rx, ry) * 0.66;
+        p.save();
+        p.translate(cen);
+        QColor petalo = pal.acento;
+        petalo.setAlpha(215);
+        QColor petalo2 = pal.acento;
+        petalo2.setAlpha(110);
+        for (int k = 0; k < 8; ++k) {
+            p.save();
+            p.rotate(k * 45.0 + 22.5);
+            p.setPen(Qt::NoPen);
+            p.setBrush(petalo2);
+            p.drawEllipse(QPointF(0, -rr * 0.62), rr * 0.17, rr * 0.36);
+            p.restore();
+            p.save();
+            p.rotate(k * 45.0);
+            QPainterPath pet;
+            pet.moveTo(0, -rr * 0.12);
+            pet.cubicTo(rr * 0.26, -rr * 0.38, rr * 0.16, -rr * 0.82, 0, -rr);
+            pet.cubicTo(-rr * 0.16, -rr * 0.82, -rr * 0.26, -rr * 0.38, 0, -rr * 0.12);
+            p.setBrush(petalo);
+            p.setPen(QPen(pal.oscuro, qMax<qreal>(0.5, grosor * 0.5)));
+            p.drawPath(pet);
+            p.restore();
+        }
+        p.setPen(QPen(pal.oscuro, qMax<qreal>(0.5, grosor * 0.6)));
+        p.setBrush(pal.acento);
+        p.drawEllipse(QPointF(0, 0), rr * 0.2, rr * 0.2);
+        p.setBrush(pal.base);
+        p.setPen(Qt::NoPen);
+        p.drawEllipse(QPointF(0, 0), rr * 0.09, rr * 0.09);
+        p.restore();
+    }
+    p.end();
+
+    if (cacheReverso.size() > 24) cacheReverso.clear();
+    cacheReverso.insert(clave, pix);
+    return pix;
+}
+
+void TableroWidget::DibujarCartaBocaAbajo(QPainter &p, int x, int y, int w, int h, float lift) {
+    int blur = int(lift * 14);
+    if (blur > 0) DibujarSombra(p, x, y, w, h, blur, QColor(0, 0, 0, int(120 * lift)));
+    p.drawPixmap(QPointF(x, y), PixmapReverso(w, h));
 }
 
 void TableroWidget::DibujarStockCount(QPainter &p, int count, int x, int y, int w, int h) {

@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>সেরা টানা জয়</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>তাসের পিছন</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>ক্লাসিক লাল</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>রাজকীয় নীল</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>পান্না সবুজ</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>কালো ও সোনালি</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

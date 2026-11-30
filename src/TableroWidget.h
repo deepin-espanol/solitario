@@ -8,6 +8,8 @@
 #include <QElapsedTimer>
 #include <QImage>
 #include <QSet>
+#include <QHash>
+#include <QPixmap>
 #include "Carta.h"
 #include "Monton.h"
 #include "JuegoKlondike.h"
@@ -46,6 +48,10 @@ public:
     int Movimientos() const { return movimientos; }
 
     void SetFondoVerde(int variante);
+    // Diseno del reverso: 0 rojo clasico, 1 azul real, 2 verde esmeralda,
+    // 3 negro y oro, 4 deepin
+    void SetReverso(int diseno);
+    static constexpr int NUM_REVERSOS = 5;
     bool Ganada() const { return HaGanado(); }
 
     // Celebra la victoria (cascada de cartas) y despues muestra la tarjeta
@@ -84,6 +90,7 @@ private slots:
 private:
     void DibujarCarta(QPainter &p, const Carta &c, int x, int y, int w, int h, float lift = 0.0f);
     void DibujarCartaBocaAbajo(QPainter &p, int x, int y, int w, int h, float lift = 0.0f);
+    QPixmap PixmapReverso(int w, int h) const;
     void DibujarSombra(QPainter &p, int x, int y, int w, int h, int blur, QColor c);
     void DibujarDropTarget(QPainter &p, int col);
     void DibujarFondo(QPainter &p);
@@ -192,6 +199,8 @@ private:
 
     // Background variant (0=classic, 1=dark, 2=light)
     int fondoVerde = 0;
+    int reverso = 0;
+    mutable QHash<quint64, QPixmap> cacheReverso;
 
     // Sound effects
     QSoundEffect *sndFlip = nullptr;

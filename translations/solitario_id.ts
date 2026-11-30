@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>Beruntun terbaik</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>Sisi belakang kartu</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>Merah klasik</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>Biru royal</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>Hijau zamrud</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>Hitam dan emas</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

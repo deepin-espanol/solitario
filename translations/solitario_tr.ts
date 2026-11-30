@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>En iyi seri</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>Kart arkası</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>Klasik kırmızı</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>Kraliyet mavisi</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>Zümrüt yeşili</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>Siyah ve altın</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

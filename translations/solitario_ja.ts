@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>最多連勝</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>カードの裏面</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>クラシックレッド</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>ロイヤルブルー</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>エメラルドグリーン</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>ブラック＆ゴールド</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

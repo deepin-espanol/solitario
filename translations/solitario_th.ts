@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>ชนะติดกันสูงสุด</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>ลายหลังไพ่</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>แดงคลาสสิก</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>น้ำเงินรอยัล</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>เขียวมรกต</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>ดำและทอง</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

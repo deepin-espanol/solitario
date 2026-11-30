@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>सबसे लंबी जीत</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>पत्तों का पिछला भाग</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>क्लासिक लाल</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>शाही नीला</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>पन्ना हरा</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>काला और सुनहरा</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

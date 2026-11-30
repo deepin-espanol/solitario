@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>Meilleure série</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>Dos des cartes</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>Rouge classique</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>Bleu roi</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>Vert émeraude</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>Noir et or</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

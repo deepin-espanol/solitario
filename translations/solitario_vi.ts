@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>Chuỗi dài nhất</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>Mặt sau lá bài</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>Đỏ cổ điển</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>Xanh hoàng gia</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>Xanh ngọc lục bảo</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>Đen và vàng</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

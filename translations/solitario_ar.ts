@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>أطول سلسلة</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>ظهر الأوراق</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>أحمر كلاسيكي</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>أزرق ملكي</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>أخضر زمردي</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>أسود وذهبي</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

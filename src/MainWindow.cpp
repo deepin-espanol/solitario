@@ -56,6 +56,7 @@ MainWindow::MainWindow(QWidget *parent) : DMainWindow(parent) {
     QSettings s;
     int savedFondo = s.value("fondo_verde", 0).toInt();
     tablero->SetFondoVerde(savedFondo);
+    tablero->SetReverso(s.value("reverso", 0).toInt());
     int savedDif = s.value("dificultad", 1).toInt();
     tablero->SetDificultad(static_cast<Dificultad>(savedDif));
 
@@ -270,6 +271,23 @@ void MainWindow::CrearMenu() {
         connect(a, &QAction::triggered, this, [this, i]() {
             tablero->SetFondoVerde(i);
             QSettings s; s.setValue("fondo_verde", i);
+        });
+    }
+
+    QMenu *menuReverso = menuJuego->addMenu(tr("Reverso de las cartas"));
+    auto *grupoReverso = new QActionGroup(this);
+    grupoReverso->setExclusive(true);
+    const QStringList reversos = {tr("Rojo clásico"), tr("Azul real"), tr("Verde esmeralda"),
+                                  tr("Negro y oro"), QStringLiteral("Deepin")};
+    const int savedReverso = qBound(0, sIni.value("reverso", 0).toInt(), int(reversos.size()) - 1);
+    for (int i = 0; i < reversos.size(); i++) {
+        QAction *a = menuReverso->addAction(reversos[i]);
+        a->setCheckable(true);
+        a->setChecked(i == savedReverso);
+        grupoReverso->addAction(a);
+        connect(a, &QAction::triggered, this, [this, i]() {
+            tablero->SetReverso(i);
+            QSettings s; s.setValue("reverso", i);
         });
     }
 

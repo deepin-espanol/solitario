@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>Лучшая серия</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>Рубашка карт</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>Классический красный</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>Королевский синий</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>Изумрудный</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>Чёрный с золотом</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

@@ -134,6 +134,26 @@
         <source>Mejor racha</source>
         <translation>最长连胜</translation>
     </message>
+    <message>
+        <source>Reverso de las cartas</source>
+        <translation>牌背</translation>
+    </message>
+    <message>
+        <source>Rojo clásico</source>
+        <translation>经典红</translation>
+    </message>
+    <message>
+        <source>Azul real</source>
+        <translation>皇家蓝</translation>
+    </message>
+    <message>
+        <source>Verde esmeralda</source>
+        <translation>翡翠绿</translation>
+    </message>
+    <message>
+        <source>Negro y oro</source>
+        <translation>黑金</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
