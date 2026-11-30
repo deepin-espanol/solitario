@@ -44,7 +44,7 @@ int main(int argc, char *argv[]) {
     app.setOrganizationName(QStringLiteral("deepinenespanol"));
     app.setApplicationName(QStringLiteral("solitario"));
     app.setApplicationDisplayName(QStringLiteral("Solitario"));
-    app.setApplicationVersion(QStringLiteral("1.0.3"));
+    app.setApplicationVersion(QStringLiteral("1.1.0"));
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("solitario"), QIcon(QStringLiteral(":/logo.svg"))));
     migrarDatosAntiguos();
 

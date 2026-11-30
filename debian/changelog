@@ -1,3 +1,17 @@
+solitario (1.1.0-1) unstable; urgency=medium
+
+  * Las cartas vuelan a su sitio en lugar de saltar: doble clic,
+    autocompletar, robar, reparto de Spider, deshacer y rehacer.
+  * Celebración al ganar: las cartas rebotan por la mesa y aparece una
+    tarjeta con tiempo, movimientos, puntuación, récords y racha.
+  * Estadísticas de mejor tiempo y mejor racha.
+  * Nuevo reverso de las cartas con cinco diseños a elegir.
+  * Corregido: en FreeCell no se podía soltar una carta en las celdas
+    libres 1 y 2.
+  * El reparto inicial sale en orden y dura lo mismo en cualquier equipo.
+
+ -- Alvaro Samudio <alvarosamudio@protonmail.com>  Mon, 30 Nov 2026 07:08:55 -0500
+
 solitario (1.0.4-1) unstable; urgency=medium
 
   * El icono no se mostraba tras instalar el .deb: añadida la
